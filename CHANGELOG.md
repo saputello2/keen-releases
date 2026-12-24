@@ -23,6 +23,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The update manifest now says which macOS each build needs** (B-1731).
+  `publish-release.sh --publish-manifest` downloads the two updater tarballs
+  from the release, reads `LSMinimumSystemVersion` from the Info.plist of the
+  app inside each, and writes it as `minimum_macos` under that chip's platform
+  entry in `latest.json` (for example `"darwin-x86_64": { …, "minimum_macos":
+  "13.0" }`). Nobody types it. When a tarball is missing from the release, holds
+  no app Info.plist or more than one, has no `LSMinimumSystemVersion`, or has a
+  value that is not a version, the script refuses to publish and says which
+  build. The confirmation prompt shows both minimums. Keen 0.39.0 and later read
+  the field and, on a Mac below it, say the update needs a newer macOS instead
+  of installing an app that Mac cannot open; Keen 0.38.0 and older ignore it
+  (tauri-plugin-updater 2.10.0 and 2.10.1 read only `url` and `signature` from
+  a platform entry).
+- **`scripts/check-minimum-macos.sh`**: checks every platform's `minimum_macos`
+  in a manifest. `validate-manifest.yml` runs it (a manifest with no field
+  passes); the publish step runs it with `--require` on the manifest it is about
+  to write.
+- **`scripts/publish-release.test.sh`**: drives the publish step against stubs
+  (a fake `gh` serving fixture tarballs, a `git` that only records its
+  arguments): a good Info.plist in each build with the two chips differing, a
+  missing Info.plist, a missing key, values that are not versions, a missing
+  tarball, two apps in one tarball and a nested helper's Info.plist; and the
+  check script's cases. `validate-manifest.yml` runs it, and now also runs on
+  changes to these scripts.
+
 ### CI
 
 - **Superseded pull-request runs of the manifest validation are cancelled**

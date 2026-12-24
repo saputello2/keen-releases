@@ -3,9 +3,9 @@ name: Validate manifest
 on:
   push:
     branches: [main]
-    paths: [latest.json]
+    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, .github/workflows/validate-manifest.yml]
   pull_request:
-    paths: [latest.json]
+    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, .github/workflows/validate-manifest.yml]
 
 # Superseded pull-request runs cancel (they share a per-ref group); every
 # other event gets a unique group (run_id), so main pushes are never
@@ -58,6 +58,15 @@ jobs:
             fi
             echo "✓ Platform '$platform' has non-empty signature (${#SIG} chars)"
           done
+
+      # Keen from 0.39.0 reads each platform's minimum_macos before it offers an
+      # update (B-1731). A manifest from before then has none, which passes; a
+      # field that is there must be a macOS version.
+      - name: Validate minimum macOS where stated
+        run: bash scripts/check-minimum-macos.sh latest.json
+
+      - name: Test the publish script's minimum-macOS reading (stubs only)
+        run: bash scripts/publish-release.test.sh
 
       - name: Validate artifact URLs are reachable
         run: |
