@@ -94,11 +94,12 @@ notes_are_placeholder() {
 
 # ── Minimum macOS of a build (B-1731) ──
 #
-# Prints the LSMinimumSystemVersion of the app inside an updater tarball
-# (Keen_<version>_<arch>.app.tar.gz), read from that app's own Info.plist, so
-# latest.json states the floor the build really has and nobody types it. Keen
-# from 0.39.0 compares it with the Mac's version before it offers the update;
-# tauri-plugin-updater alone would install a build macOS then refuses to open.
+# Prints the minimum macOS a build states (LSMinimumSystemVersion) from the app
+# inside its updater tarball (Keen_<version>_<arch>.app.tar.gz), read from that
+# app's own Info.plist, so latest.json carries what the build states and nobody
+# types it. Keen from 0.39.0 compares it with the Mac's version before it offers
+# the update; tauri-plugin-updater alone would install a build macOS then
+# refuses to open.
 #
 # Fails (with the reason on stderr) when the tarball holds no app Info.plist,
 # more than one, no LSMinimumSystemVersion, or a value that is not a macOS

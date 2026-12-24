@@ -58,7 +58,7 @@ The signature check happens **before** the new bundle is written to disk. An art
 | `platforms.darwin-aarch64.url` | Download URL for the arm64 `.tar.gz` updater artifact |
 | `platforms.darwin-x86_64.signature` | Base64-encoded contents of the x86_64 `.sig` file (Tauri/minisign Ed25519 format) |
 | `platforms.darwin-x86_64.url` | Download URL for the x86_64 `.tar.gz` updater artifact |
-| `platforms.<key>.minimum_macos` | The oldest macOS that build opens: `LSMinimumSystemVersion` from the Info.plist inside that platform's own `.app.tar.gz`, read by `publish-release.sh --publish-manifest` (never typed). Keen 0.39.0 and later compare it with the Mac's version and, below it, say the update needs a newer macOS instead of installing it. Older Keen ignores the field: tauri-plugin-updater 2.10.0 and 2.10.1 deserialize a platform entry into `url` and `signature` only, with no `deny_unknown_fields`. |
+| `platforms.<key>.minimum_macos` | The minimum macOS that build states: `LSMinimumSystemVersion` from the Info.plist inside that platform's own `.app.tar.gz`, read by `publish-release.sh --publish-manifest` (never typed). Keen 0.39.0 and later compare it with the Mac's version and, below it, say the update needs a newer macOS instead of installing it. Older Keen ignores the field: tauri-plugin-updater 2.10.0 and 2.10.1 deserialize a platform entry into `url` and `signature` only, with no `deny_unknown_fields`. |
 
 > The plain-text form of each `.sig` file is also attached directly to the GitHub Release alongside the `.tar.gz` payloads, which is what the [manual verification](#verifying-a-release-manually) flow uses. The base64-wrapped copy in `latest.json` is what the in-app updater consumes; the two are kept identical by the release pipeline.
 
