@@ -92,6 +92,82 @@ notes_are_placeholder() {
   return 1
 }
 
+# ── Minimum macOS of a build (B-1731) ──
+#
+# Prints the minimum macOS a build states (LSMinimumSystemVersion) from the app
+# inside its updater tarball (Keen_<version>_<arch>.app.tar.gz), read from that
+# app's own Info.plist, so latest.json carries what the build states and nobody
+# types it. Keen from 0.39.0 compares it with the Mac's version before it offers
+# the update; tauri-plugin-updater alone would install a build macOS then
+# refuses to open.
+#
+# Fails (with the reason on stderr) when the tarball holds no app Info.plist,
+# more than one, no LSMinimumSystemVersion, or a value that is not a macOS
+# version; the caller then refuses to publish. Only `<name>.app/Contents/Info.plist`
+# at the archive's top (optionally under `./`) counts: a helper app nested in
+# the bundle has its own Info.plist, which is not the app's floor.
+min_macos_of_tarball() {
+  local tarball="$1" entries count entry plist_file value
+  if [[ ! -f "$tarball" ]]; then
+    echo "ERROR: $(basename "$tarball") was not downloaded from the release." >&2
+    return 1
+  fi
+  if ! entries="$(tar -tzf "$tarball")"; then
+    echo "ERROR: $(basename "$tarball") could not be listed by tar." >&2
+    return 1
+  fi
+  entries="$(printf '%s\n' "$entries" | grep -E '^(\./)?[^/]+\.app/Contents/Info\.plist$' || true)"
+  count="$(printf '%s' "$entries" | grep -c . || true)"
+  if [[ "$count" -eq 0 ]]; then
+    echo "ERROR: $(basename "$tarball") holds no Info.plist at <name>.app/Contents/Info.plist." >&2
+    return 1
+  fi
+  if [[ "$count" -gt 1 ]]; then
+    echo "ERROR: $(basename "$tarball") holds more than one app's Info.plist:" >&2
+    printf '  %s\n' $entries >&2
+    return 1
+  fi
+  entry="$entries"
+  plist_file="$(mktemp "${TMPDIR:-/tmp}/keen-info-plist.XXXXXX")"
+  if ! tar -xzOf "$tarball" "$entry" > "$plist_file"; then
+    rm -f "$plist_file"
+    echo "ERROR: could not extract $entry from $(basename "$tarball")." >&2
+    return 1
+  fi
+  # Tauri writes an XML plist. A binary one is converted where plutil exists
+  # (every Mac); elsewhere it cannot be read and the publish stops.
+  if command -v plutil >/dev/null 2>&1; then
+    if ! plutil -convert xml1 "$plist_file" >/dev/null 2>&1; then
+      rm -f "$plist_file"
+      echo "ERROR: $entry in $(basename "$tarball") is not a property list." >&2
+      return 1
+    fi
+  fi
+  # The string after the one <key>LSMinimumSystemVersion</key>, the file read
+  # as one line so the key and its value may sit on different lines.
+  value="$(tr '\n\r\t' '   ' < "$plist_file" | awk '
+    {
+      n = split($0, parts, "<key>LSMinimumSystemVersion</key>")
+      if (n != 2) { print "\001missing"; exit }
+      rest = parts[2]
+      sub(/^ */, "", rest)
+      if (rest !~ /^<string>[^<]*<\/string>/) { print "\001missing"; exit }
+      sub(/^<string>/, "", rest)
+      sub(/<\/string>.*$/, "", rest)
+      print rest
+    }')"
+  rm -f "$plist_file"
+  if [[ "$value" == $'\001missing' ]]; then
+    echo "ERROR: $entry in $(basename "$tarball") has no LSMinimumSystemVersion string (or more than one)." >&2
+    return 1
+  fi
+  if ! [[ "$value" =~ ^([0-9]+)(\.[0-9]+)?(\.[0-9]+)?$ ]] || (( 10#${BASH_REMATCH[1]} == 0 )); then
+    echo "ERROR: LSMinimumSystemVersion '$value' in $(basename "$tarball") is not a macOS version." >&2
+    return 1
+  fi
+  printf '%s' "$value"
+}
+
 usage() {
   cat >&2 <<'USAGE'
 Usage:
@@ -204,6 +280,30 @@ case "$1" in
     ARM64_SIGNATURE=$(cat "$ARM64_SIG_FILE")
     X64_SIGNATURE=$(cat "$X64_SIG_FILE")
 
+    # The minimum macOS of each chip's build, read from the Info.plist inside
+    # the very tarball the updater will install (B-1731). Never typed: a build
+    # whose floor cannot be read stops the publish.
+    echo "Downloading the updater tarballs to read each build's minimum macOS..."
+    ARM64_TARBALL="${TMPDIR_SIGS}/Keen_${VERSION}_aarch64.app.tar.gz"
+    X64_TARBALL="${TMPDIR_SIGS}/Keen_${VERSION}_x64.app.tar.gz"
+    for tarball in "$ARM64_TARBALL" "$X64_TARBALL"; do
+      if ! gh release download "v${VERSION}" \
+        --repo "$GH_REPO" \
+        --pattern "$(basename "$tarball")" \
+        --dir "$TMPDIR_SIGS"; then
+        echo "ERROR: Could not download $(basename "$tarball") from the release." >&2
+        exit 1
+      fi
+    done
+    if ! ARM64_MIN_MACOS="$(min_macos_of_tarball "$ARM64_TARBALL")"; then
+      echo "ERROR: Refusing to publish: the arm64 build's minimum macOS could not be read." >&2
+      exit 1
+    fi
+    if ! X64_MIN_MACOS="$(min_macos_of_tarball "$X64_TARBALL")"; then
+      echo "ERROR: Refusing to publish: the x86_64 build's minimum macOS could not be read." >&2
+      exit 1
+    fi
+
     RELEASE_BASE="https://github.com/${GH_REPO}/releases/download/v${VERSION}"
     ARM64_URL="${RELEASE_BASE}/Keen_${VERSION}_aarch64.app.tar.gz"
     X64_URL="${RELEASE_BASE}/Keen_${VERSION}_x64.app.tar.gz"
@@ -254,6 +354,8 @@ case "$1" in
     echo "  Version:  ${VERSION}"
     echo "  arm64 URL: ${ARM64_URL}"
     echo "  x64 URL:   ${X64_URL}"
+    echo "  arm64 needs macOS ${ARM64_MIN_MACOS} (LSMinimumSystemVersion in its Info.plist)"
+    echo "  x86_64 needs macOS ${X64_MIN_MACOS} (LSMinimumSystemVersion in its Info.plist)"
     echo ""
     read -r -p "Proceed? (y/N) " CONFIRM
     if [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]]; then
@@ -278,21 +380,29 @@ case "$1" in
       --arg arm64_url "$ARM64_URL" \
       --arg x64_sig "$X64_SIGNATURE" \
       --arg x64_url "$X64_URL" \
+      --arg arm64_min "$ARM64_MIN_MACOS" \
+      --arg x64_min "$X64_MIN_MACOS" \
       '{
         version: $version,
         notes: $notes,
         pub_date: $pub_date,
         platforms: {
-          "darwin-aarch64": { signature: $arm64_sig, url: $arm64_url },
-          "darwin-x86_64":  { signature: $x64_sig,   url: $x64_url }
+          "darwin-aarch64": { signature: $arm64_sig, url: $arm64_url, minimum_macos: $arm64_min },
+          "darwin-x86_64":  { signature: $x64_sig,   url: $x64_url,   minimum_macos: $x64_min }
         }
-      }' > "${REPO_DIR}/latest.json"
+      }' > "${TMPDIR_SIGS}/latest.json"
 
-    # Sanity-check that the generated file actually parses.
-    if ! jq empty "${REPO_DIR}/latest.json" >/dev/null 2>&1; then
+    # Sanity-check that the generated file actually parses, and that each
+    # platform states a readable minimum macOS, before it replaces latest.json.
+    if ! jq empty "${TMPDIR_SIGS}/latest.json" >/dev/null 2>&1; then
       echo "ERROR: Generated latest.json is not valid JSON." >&2
       exit 1
     fi
+    if ! bash "$SCRIPT_DIR/check-minimum-macos.sh" --require "${TMPDIR_SIGS}/latest.json"; then
+      echo "ERROR: Generated latest.json does not state a minimum macOS for every platform." >&2
+      exit 1
+    fi
+    cp "${TMPDIR_SIGS}/latest.json" "${REPO_DIR}/latest.json"
 
     cd "$REPO_DIR"
     git add latest.json
