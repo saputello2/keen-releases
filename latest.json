@@ -1,15 +1,17 @@
 {
-  "version": "0.38.0",
-  "notes": "**What you'll notice**\n- Edits you make just before quitting are saved: Quit now waits a moment for each window to send what it still holds.\n- Shared projects keep the newer change: an older update from the sharing server, or from a catch-up pass, no longer replaces a newer one on your screen.\n- Task rows line up priority, date, status and project; a project page lists every task under its milestone; a milestone's status follows its tasks and date.\n\n**If you share projects:** everyone in a shared project needs Keen 0.38. If the project's server runs an older version, Keen says so, and an invite from that server waits until it is updated.\n\n**If you run your own server:** Keen 0.38 needs a server at 0.38.0 or newer, and blocks an older one until it is updated. Follow the update steps in the Self-Hosting Runbook, which use `scripts/update-remote.sh` (to pin this release: `./scripts/update-remote.sh --version 0.38.0`). Keen Cloud workspaces are updated for you.",
-  "pub_date": "2026-12-18T17:27:17.000Z",
+  "version": "0.39.0",
+  "notes": "**What you'll notice**\n- Your tasks are a tree: By Project shows each project's tasks under their milestones.\n- Projects have a start and a target date, and Summary shows everything overdue or due in the next six days in one Deadlines list.\n- Long chats reopen on their newest messages, and archiving keeps a chat's messages until its summary is saved.\n- If you use Keen on This Mac only, it opens even when another app is using its usual port, and its database is better protected if the Mac crashes.\n- Deleting a Keen Cloud server, or recovering access to one, now asks for your Keen Cloud password.\n\n**If you share projects:** a project shared from a server older than Keen 0.38 is now paused, read-only, until that server is updated. Keen names the server.\n\n**If you run your own server:** Keen 0.39 needs a server at 0.39.0 or newer, and blocks an older one until it is updated. Follow the update steps in the Self-Hosting Runbook, which use `scripts/update-remote.sh` (to pin this release: `./scripts/update-remote.sh --version 0.39.0`). Keen Cloud workspaces are updated for you.",
+  "pub_date": "2026-12-27T14:56:04.000Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSjRnK0o0amU4bVQ1RzVpYU8ydXQzbHU3SmMxL1lzQ09FVUlzaTZoKzhkdVVmaDVPNFBKb1Ira1pCRXJUMVByK05WVm52dFRRYjRiLy9KMkxTcGVUdjY2a0Z6aXplZ3dzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjAxNTAyCWZpbGU6S2Vlbi5hcHAudGFyLmd6CkQ3bEtYaEdYNWxGK2ZFcTBzdHkwVXJJdzJzci9kVkp3NTU5S0lLNFYwQmpIL1NSWFpycjhHNE5SMjB4alRMeW5Ra216ck9MWnRtNTlTZ3h4ekpwV0J3PT0K",
-      "url": "https://github.com/saputello2/keen-releases/releases/download/v0.38.0/Keen_0.38.0_aarch64.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSjRnK0o0amU4bWNRZlVoRSsyY2htWS9USGkzVU45Q2Z6QUhRa082VERTSUc4cUltaHlpMUh6T01pbEJGMEJVRDVhVUI5OW1ac0pzdW1NTS9IYUJ4ek44NlF6Nml3K3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1MTM0CWZpbGU6S2Vlbi5hcHAudGFyLmd6CkF5VmoyM2JDYjZPRU9kck1ycmNJdk1QWTVqa3RxT2NYTTlicUlFMGZKRTNTM1hKdndPNndFM2NGWkI1ZjN2WU11Z3ZZWUNFQmRjR2k4cEVMZjhxc0R3PT0K",
+      "url": "https://github.com/saputello2/keen-releases/releases/download/v0.39.0/Keen_0.39.0_aarch64.app.tar.gz",
+      "minimum_macos": "11.0"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSjRnK0o0amU4bVdRL1FUUHJwMkRneUhidXRRdTJPVlE0djE2eTdFenlRVEQ1SEhhWC8rVkdSR0FKTlVIK3FqNTRBUEJOTkRBUFBrWGhSYm92QWpmTkc5aGFtb2dseEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjAxNjE3CWZpbGU6S2Vlbi5hcHAudGFyLmd6Ckg2eFpWc3ZIYUZxZTVNM00xV2JzRmhidE1ReTRudUgwSk8yWXNxSU5oZ1MvTzUxOTNqakIzakNsbXEwSDZCN0Jta2IwdlFYa21lQVZoZFVjWGZuMkJRPT0K",
-      "url": "https://github.com/saputello2/keen-releases/releases/download/v0.38.0/Keen_0.38.0_x64.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTSjRnK0o0amU4bVJkTVZtRWFRSm1Qd1BaaTV6czhjYm9zdTBlVlcvajZ5U2VuMHlUWmxqU01nNTZMcEJlNEZGbFFyd3R4RFFoek1YSC9LclFvdnVJTzYwQkFNR1liaGdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1MjI5CWZpbGU6S2Vlbi5hcHAudGFyLmd6Clh3MDhSb2wydml0OFV0NXlYd3RwY3dHTzhGSmFxUmo0Si81NTZ6aEJLbXhSWTVVeE1CN2RvS1NNZGtGNFh3OE5MbFZXd055MEtMNFdubUdxNEpERkNRPT0K",
+      "url": "https://github.com/saputello2/keen-releases/releases/download/v0.39.0/Keen_0.39.0_x64.app.tar.gz",
+      "minimum_macos": "11.0"
     }
   }
 }
