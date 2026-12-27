@@ -14,6 +14,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Stated here and not left to the repository's default, which a setting can widen without a
+# commit (B-695).
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest

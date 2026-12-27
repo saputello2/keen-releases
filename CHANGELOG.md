@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### CI
 
+- **The manifest validation states its own permissions** (B-695).
+  `.github/workflows/validate-manifest.yml` says `permissions: contents: read`
+  instead of leaving it to the repository's default, which a setting can widen
+  without a commit. Publishing is unchanged.
 - **Superseded pull-request runs of the manifest validation are cancelled**
   (`.github/workflows/validate-manifest.yml`). `pull_request` events share a
   per-ref `concurrency` group with `cancel-in-progress`; every other event
