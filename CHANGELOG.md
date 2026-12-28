@@ -61,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   times a minute apart, the run fails and GitHub emails the person who last
   changed the schedule. Keen Cloud mails by itself when its check stops, but it
   can't when its service or its database is down. "New servers are not on offer"
-  passes. Started by hand with `fail_on_purpose`, it fails to show that the email
+  passes; any other answer fails. Started by hand with `fail_on_purpose`, it fails to show that the email
   arrives. `scripts/check-keen-cloud.test.sh` tests it against a local server,
   and `validate-manifest.yml` runs that. GitHub turns a schedule off after 60
   days with no activity in the repository, so look at the Actions page if no

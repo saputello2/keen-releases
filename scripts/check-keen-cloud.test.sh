@@ -67,7 +67,7 @@ check() {
   out=$(CHECK_TRIES=3 CHECK_WAIT=0 bash "$here/check-keen-cloud.sh" "$url")
   got=$?
   looks=$(cat "$work/count")
-  if [ "$got" = "$want_exit" ] && [ "$looks" = "$want_looks" ] && [[ "$out" == *"$words"* ]]; then
+  if [ "$got" = "$want_exit" ] && [ "$looks" = "$want_looks" ] && [[ "$out" == *"$words"* && "$out" != *planted* ]]; then
     echo "✓ $name"
   else
     echo "✗ $name: exit $got (want $want_exit), $looks looks (want $want_looks), said:"
@@ -96,6 +96,14 @@ check "a 200 that says not ready fails" 1 3 "answered with an error (HTTP 200)" 
   $'200\n{"status":"not_ready","code":"provisioning_paused"}'
 check "a 503 with no code fails" 1 3 "answered with an error (HTTP 503)" "$address" $'503\n{"status":"not_ready"}'
 check "a 503 with no body fails" 1 3 "answered with an error (HTTP 503)" "$address" $'503\n'
+check "a 503 that doesn't say not ready fails" 1 3 "answered with an error (HTTP 503)" "$address" \
+  $'503\n{"status":"broken","code":"provisioning_paused"}'
+check "a 503 whose code isn't text fails" 1 3 "answered with an error (HTTP 503)" "$address" \
+  $'503\n{"status":"not_ready","code":{}}'
+check "a code with a second line fails and isn't printed" 1 3 "answered with an error (HTTP 503)" "$address" \
+  $'503\n{"status":"not_ready","code":"provisioning_paused\\n::notice::planted"}'
+check "a ready answer with more JSON after it fails" 1 3 "answered with an error (HTTP 200)" "$address" \
+  $'200\n{"status":"ready"}\n{}'
 check "JSON that isn't an object fails" 1 3 "answered with an error (HTTP 200)" "$address" $'200\n["ready"]'
 check "no answer fails" 1 0 "Keen Cloud didn't answer." "http://127.0.0.1:1/readyz" "$ready"
 

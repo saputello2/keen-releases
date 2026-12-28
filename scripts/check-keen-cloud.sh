@@ -22,28 +22,38 @@ wait_s=${CHECK_WAIT:-60}
 body=$(mktemp) || exit 2
 trap 'rm -f "$body"' EXIT
 
-# Prints one line on what the page said; returns 0 when Keen Cloud is fine.
+# Prints one line on what the page said; returns 0 when Keen Cloud is fine. The answer must be one
+# JSON object, and its code plain lower-case words: a code is printed, and GitHub reads a printed
+# line that starts with "::" as a command.
 look() {
-  local http status code
+  local http verdict
   : > "$body"
   if ! http=$(curl -sS --max-time 20 -o "$body" -w '%{http_code}' "$url" 2> /dev/null); then
     echo "Keen Cloud didn't answer."
     return 1
   fi
-  status=$(jq -r 'if type == "object" then (.status // "") else "" end' "$body" 2> /dev/null) || status=""
-  code=$(jq -r 'if type == "object" then (.code // "") else "" end' "$body" 2> /dev/null) || code=""
-  if [ "$http" = 200 ] && [ "$status" = ready ]; then
-    echo "Keen Cloud answers, and its five-minute check is current."
-    return 0
-  fi
-  if [ "$http" = 503 ] && [ "$status" = not_ready ] && [ -n "$code" ]; then
-    if [ "$code" = reconciliation_stale ]; then
+  verdict=$(jq -rs --arg http "$http" '
+    if length != 1 then "error"
+    else .[0]
+      | if $http == "200" and .status == "ready" then "ready"
+        elif $http == "503" and .status == "not_ready" and (.code | type) == "string"
+          and (.code | test("\\A[a-z_]+\\z")) then "not_ready " + .code
+        else "error" end
+    end' "$body" 2> /dev/null) || verdict=error
+  case $verdict in
+    ready)
+      echo "Keen Cloud answers, and its five-minute check is current."
+      return 0
+      ;;
+    "not_ready reconciliation_stale")
       echo "Keen Cloud answers, but its five-minute check is out of date."
       return 1
-    fi
-    echo "Keen Cloud answers. New servers are not on offer right now ($code), which is not an outage."
-    return 0
-  fi
+      ;;
+    "not_ready "*)
+      echo "Keen Cloud answers. New servers are not on offer right now (${verdict#not_ready }), which is not an outage."
+      return 0
+      ;;
+  esac
   echo "Keen Cloud answered with an error (HTTP $http). Its database may be down."
   return 1
 }
