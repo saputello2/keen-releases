@@ -35,7 +35,7 @@ GHCR image (CI on `keen-backend` tag) → in `keen-provisioning`, `npm run sign-
 
 ## Version Bumping and CI
 
-Version bumps happen in keen-frontend before the build, in lockstep across its `package.json`, `src-tauri/Cargo.toml` and `tauri.conf*.json` files (the `tauri-release` runbook lives in the private workspace, not here). CI (`validate-manifest.yml`) validates `latest.json` on pull requests and on pushes to `main` that change it, `scripts/check-minimum-macos.sh`, `scripts/publish-release.sh`, `scripts/publish-release.test.sh` or the workflow file itself; `main` is unprotected and Step B pushes to it directly, so that check is post-hoc.
+Version bumps happen in keen-frontend before the build, in lockstep across its `package.json`, `src-tauri/Cargo.toml` and `tauri.conf*.json` files (the `tauri-release` runbook lives in the private workspace, not here). CI (`validate-manifest.yml`) validates `latest.json` on pull requests and on pushes to `main` that change it, `scripts/check-minimum-macos.sh`, `scripts/publish-release.sh`, `scripts/publish-release.test.sh`, the Keen Cloud check's files or the workflow file itself; `main` is unprotected and Step B pushes to it directly, so that check is post-hoc.
 
 ## Security
 
@@ -52,5 +52,6 @@ Version bumps happen in keen-frontend before the build, in lockstep across its `
 ## Conventions
 
 - **Commit messages**: `release: v<version>` for manifest updates, conventional commits for tooling
-- **Tests** — `scripts/publish-release.test.sh` (stubs only) tests the publish step's minimum-macOS reading; CI runs it and validates `latest.json`
+- **Tests** — `scripts/publish-release.test.sh` (stubs only) tests the publish step's minimum-macOS reading; `scripts/check-keen-cloud.test.sh` (a local server only) tests the Keen Cloud check; CI runs both and validates `latest.json`
+- **Keen Cloud check** — `keen-cloud-check.yml` opens Keen Cloud's public status page every half hour (`scripts/check-keen-cloud.sh`); a failed run makes GitHub email the person who last changed its schedule. It has nothing to do with a release
 - **`docs/` is git-ignored** — operator-facing runbook lives there locally, never pushed (repo is public)
