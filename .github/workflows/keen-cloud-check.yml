@@ -1,0 +1,37 @@
+name: Keen Cloud check
+
+# Looks at Keen Cloud from outside every half hour. When a run fails, GitHub emails the person who
+# last changed the schedule below. It lives here because GitHub's runners cost nothing in a public
+# repository. GitHub turns a schedule off after 60 days with no activity in the repository, and it
+# can start a run late or drop one when it is busy.
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+    inputs:
+      fail_on_purpose:
+        description: Fail on purpose, to see GitHub's email arrive
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Keen Cloud answers and its five-minute check is current
+    if: github.repository == 'saputello2/keen-releases'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Open the status page
+        run: bash scripts/check-keen-cloud.sh
+
+      - name: Fail on purpose
+        if: github.event_name == 'workflow_dispatch' && inputs.fail_on_purpose
+        run: |
+          echo "::error title=This is a test::Nothing is wrong with Keen Cloud. This run failed on purpose, to see GitHub's email arrive."
+          exit 1

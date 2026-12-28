@@ -3,9 +3,9 @@ name: Validate manifest
 on:
   push:
     branches: [main]
-    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, .github/workflows/validate-manifest.yml]
+    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, scripts/check-keen-cloud.sh, scripts/check-keen-cloud.test.sh, .github/workflows/keen-cloud-check.yml, .github/workflows/validate-manifest.yml]
   pull_request:
-    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, .github/workflows/validate-manifest.yml]
+    paths: [latest.json, scripts/check-minimum-macos.sh, scripts/publish-release.sh, scripts/publish-release.test.sh, scripts/check-keen-cloud.sh, scripts/check-keen-cloud.test.sh, .github/workflows/keen-cloud-check.yml, .github/workflows/validate-manifest.yml]
 
 # Superseded pull-request runs cancel (they share a per-ref group); every
 # other event gets a unique group (run_id), so main pushes are never
@@ -72,6 +72,9 @@ jobs:
 
       - name: Test the publish script's minimum-macOS reading (stubs only)
         run: bash scripts/publish-release.test.sh
+
+      - name: Test the Keen Cloud check (a local server only)
+        run: bash scripts/check-keen-cloud.test.sh
 
       - name: Validate artifact URLs are reachable
         run: |

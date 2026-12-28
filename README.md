@@ -2,7 +2,7 @@
 
 Update manifest and release artifacts for [Keen](https://thekeen.app) — the Knowledge Explorer Everyone Needs.
 
-This repository serves a single purpose: it hosts the [`latest.json`](./latest.json) update manifest consumed by Keen's built-in auto-updater (Tauri updater plugin), alongside the signed release artifacts attached to [GitHub Releases](../../releases). Binaries (`.dmg`, `.tar.gz`, `.sig`) are attached to releases — never committed to the repo.
+This repository hosts the [`latest.json`](./latest.json) update manifest consumed by Keen's built-in auto-updater (Tauri updater plugin), alongside the signed release artifacts attached to [GitHub Releases](../../releases). Binaries (`.dmg`, `.tar.gz`, `.sig`) are attached to releases — never committed to the repo.
 
 If you are looking to download Keen, get it from the [Keen website](https://thekeen.app). If you are looking to verify a release artifact, the [Verifying a release manually](#verifying-a-release-manually) section below has everything you need.
 
@@ -73,6 +73,10 @@ manifest without the field passes), and reachable artifact URLs. It also runs
 `scripts/publish-release.test.sh`, which drives the publish step against stubs.
 Manifests that fail the gate cannot be merged to `main`, which is what the
 updater fetches.
+
+A second workflow (`.github/workflows/keen-cloud-check.yml`) opens Keen Cloud's
+public status page every half hour, so that its operator hears of an outage. It
+has nothing to do with the app or its updates.
 
 ### Updater artifact naming
 

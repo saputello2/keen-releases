@@ -54,6 +54,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### CI
 
+- **Keen Cloud is looked at from outside every half hour** (B-1274).
+  `.github/workflows/keen-cloud-check.yml` runs `scripts/check-keen-cloud.sh`,
+  which opens Keen Cloud's public status page (`/readyz`). When the page gives
+  no answer or an error, or says the five-minute check is out of date, four
+  times a minute apart, the run fails and GitHub emails the person who last
+  changed the schedule. Keen Cloud mails by itself when its check stops, but it
+  can't when its service or its database is down. "New servers are not on offer"
+  passes. Started by hand with `fail_on_purpose`, it fails to show that the email
+  arrives. `scripts/check-keen-cloud.test.sh` tests it against a local server,
+  and `validate-manifest.yml` runs that. GitHub turns a schedule off after 60
+  days with no activity in the repository, so look at the Actions page if no
+  release has gone out for that long.
 - **The manifest validation states its own permissions** (B-695).
   `.github/workflows/validate-manifest.yml` says `permissions: contents: read`
   instead of leaving it to the repository's default, which a setting can widen
