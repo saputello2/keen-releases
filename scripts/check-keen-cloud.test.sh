@@ -78,6 +78,7 @@ check() {
 
 ready=$'200\n{"status":"ready"}'
 stale=$'503\n{"status":"not_ready","code":"reconciliation_stale"}'
+no_mail=$'503\n{"status":"not_ready","code":"mail_failing"}'
 error=$'500\n{"error":"Internal server error"}'
 
 check "ready passes at the first look" 0 1 "its five-minute check is current" "$address" "$ready"
@@ -88,6 +89,10 @@ done
 check "a stale check fails after every look" 1 3 \
   "::error title=Keen Cloud needs a look::Keen Cloud answers, but its five-minute check is out of date. Looked 3 times." \
   "$address" "$stale"
+check "mail that isn't going out fails after every look" 1 3 \
+  "::error title=Keen Cloud needs a look::Keen Cloud answers, but its own mail isn't going out. Looked 3 times." \
+  "$address" "$no_mail"
+check "mail that goes out again by the second look passes" 0 2 "its five-minute check is current" "$address" "$no_mail" "$ready"
 check "an error fails" 1 3 "answered with an error (HTTP 500)" "$address" "$error"
 check "an error that says ready fails" 1 3 "answered with an error (HTTP 500)" "$address" $'500\n{"status":"ready"}'
 check "one bad answer and then a good one passes" 0 2 "its five-minute check is current" "$address" "$error" "$ready"
