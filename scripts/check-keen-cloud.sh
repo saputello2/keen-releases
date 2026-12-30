@@ -4,12 +4,15 @@
 #
 # .github/workflows/keen-cloud-check.yml runs it every half hour, from outside Keen Cloud, and
 # GitHub emails the owner when the run fails. Keen Cloud mails by itself when its five-minute check
-# stops, but it can't mail when its service or its database is down, so this looks from outside.
+# stops, but it can't mail when its service or its database is down, or when its mail itself fails,
+# so this looks from outside.
 #
 # It fails when the page doesn't answer, answers anything but its own JSON, or says that the
-# five-minute check is out of date (`reconciliation_stale`). The page can also say that new servers
-# are not on offer (503, "not_ready", another code): the service and its database answered, so
-# that passes. Some of those codes hide a stale check; Keen Cloud's own mail covers that case.
+# five-minute check is out of date (`reconciliation_stale`) or that Keen Cloud's own mail isn't
+# going out (`mail_failing`). The page can also say that new servers are not on offer (503,
+# "not_ready", another code): the service and its database answered, so that passes. The page gives
+# one code at a time, and some of those codes hide the two that fail. Keen Cloud's own mail covers a
+# hidden stale check; nothing covers hidden failing mail until the other code is gone.
 #
 # It looks up to CHECK_TRIES times (4), CHECK_WAIT seconds apart (60), and stops at the first good
 # answer, so a restart or a deploy that takes a minute sends no mail.
@@ -47,6 +50,10 @@ look() {
       ;;
     "not_ready reconciliation_stale")
       echo "Keen Cloud answers, but its five-minute check is out of date."
+      return 1
+      ;;
+    "not_ready mail_failing")
+      echo "Keen Cloud answers, but its own mail isn't going out."
       return 1
       ;;
     "not_ready "*)
