@@ -58,9 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### CI
 
 - **The half-hourly look at Keen Cloud also fails when Keen Cloud's own mail
-  isn't going out** (B-041). The public status page is going to say
-  `mail_failing` when that happens, and GitHub's email is then the only one that
-  can still arrive. `scripts/check-keen-cloud.sh` treated every code but one as
+  isn't going out** (B-041). The public status page says `mail_failing` when
+  that happens (live since 2026-12-31), before any code this look passes, and
+  GitHub's email is then the only one that can still arrive. `scripts/check-keen-cloud.sh` treated every code but one as
   "new servers are not on offer" and passed.
 - **Keen Cloud is looked at from outside every half hour** (B-1274).
   `.github/workflows/keen-cloud-check.yml` runs `scripts/check-keen-cloud.sh`,
