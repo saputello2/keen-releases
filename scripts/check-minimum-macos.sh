@@ -58,7 +58,9 @@ for platform in $PLATFORMS; do
     STATUS=1
     continue
   fi
-  value="$(jq -r --arg p "$platform" '.platforms[$p].minimum_macos' "$MANIFEST")"
+  # The dot keeps a line break at the value's end, which $( ) would drop; Keen refuses such a value.
+  value="$(jq -r --arg p "$platform" '.platforms[$p].minimum_macos + "."' "$MANIFEST")"
+  value="${value%.}"
   if is_macos_version "$value"; then
     echo "✓ Platform '$platform' needs macOS $value"
   else

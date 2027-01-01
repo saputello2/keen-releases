@@ -11,8 +11,8 @@
 # five-minute check is out of date (`reconciliation_stale`) or that Keen Cloud's own mail isn't
 # going out (`mail_failing`). The page can also say that new servers are not on offer (503,
 # "not_ready", another code): the service and its database answered, so that passes. The page gives
-# one code at a time, and some of those codes hide the two that fail. Keen Cloud's own mail covers a
-# hidden stale check; nothing covers hidden failing mail until the other code is gone.
+# one code at a time, and names failing mail before any code that passes here. Such a code can still
+# hide a check that is out of date; Keen Cloud mails about that by itself.
 #
 # It looks up to CHECK_TRIES times (4), CHECK_WAIT seconds apart (60), and stops at the first good
 # answer, so a restart or a deploy that takes a minute sends no mail.

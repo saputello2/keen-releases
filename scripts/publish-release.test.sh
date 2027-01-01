@@ -253,6 +253,7 @@ check_case "one absent, with --require" fail '{"minimum_macos":"15.0"}' '{}' --r
 check_case "both readable, with --require" pass '{"minimum_macos":"15.0"}' '{"minimum_macos":"13.0"}' --require
 check_case "not a version" fail '{"minimum_macos":"fifteen"}' '{"minimum_macos":"13.0"}'
 check_case "a number, not a string" fail '{"minimum_macos":15}' '{"minimum_macos":"13.0"}'
+check_case "a line break after the version" fail '{"minimum_macos":"15.0\n"}' '{"minimum_macos":"13.0"}'
 check_case "a major of zero" fail '{"minimum_macos":"0.9"}' '{"minimum_macos":"13.0"}'
 check_case "four fields" fail '{"minimum_macos":"15.0"}' '{"minimum_macos":"13.0.0.1"}'
 check_case "an explicit null" fail '{"minimum_macos":null}' '{"minimum_macos":"13.0"}'

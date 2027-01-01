@@ -38,12 +38,12 @@ The signature check happens **before** the new bundle is written to disk. An art
     "darwin-aarch64": {
       "signature": "<contents of Keen_0.10.0_aarch64.app.tar.gz.sig>",
       "url": "https://github.com/saputello2/keen-releases/releases/download/v0.10.0/Keen_0.10.0_aarch64.app.tar.gz",
-      "minimum_macos": "11.0"
+      "minimum_macos": "15.0"
     },
     "darwin-x86_64": {
       "signature": "<contents of Keen_0.10.0_x64.app.tar.gz.sig>",
       "url": "https://github.com/saputello2/keen-releases/releases/download/v0.10.0/Keen_0.10.0_x64.app.tar.gz",
-      "minimum_macos": "11.0"
+      "minimum_macos": "13.0"
     }
   }
 }
@@ -175,7 +175,7 @@ two sources are kept identical by the release pipeline.
 
 | Platform | Architecture | Status |
 |---|---|---|
-| macOS | aarch64 (Apple Silicon) | Supported |
-| macOS | x86_64 (Intel) | Supported (macOS 13+ practical minimum) |
+| macOS | aarch64 (Apple chip, M1 and later) | Supported on macOS 15 Sequoia or later |
+| macOS | x86_64 (Intel) | Supported on macOS 13 Ventura or later |
 | Windows | x86_64 | Not yet |
 | Linux | x86_64 | Not yet |
